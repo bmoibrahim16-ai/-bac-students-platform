@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>طلاب البكالوريا | إعداد المهندس إبراهيم محمد</title>
+    <!-- خط Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        tg: {
+                            blue: '#2AABEE',
+                            darkBlue: '#0088CC',
+                            bgDark: '#0E1621',
+                            panelDark: '#17212B',
+                            hoverDark: '#202B36',
+                            inputDark: '#242F3D',
+                            borderDark: '#101921'
+                        },
+                        wa: {
+                            green: '#25D366',
+                            teal: '#008069',
+                            bubbleOutLight: '#D9FDD3',
+                            bubbleOutDark: '#005C4B',
+                            wallLight: '#EFEAE2',
+                            wallDark: '#0B141A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Cairo', sans-serif; overflow: hidden; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(42, 171, 238, 0.6); }
+
+        .wa-wallpaper {
+            background-color: #EFEAE2;
+            background-image:
+                radial-gradient(rgba(0, 128, 105, 0.08) 1.2px, transparent 1.2px),
+                radial-gradient(rgba(100, 116, 139, 0.07) 1.2px, #EFEAE2 1.2px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        .dark .wa-wallpaper {
+            background-color: #0B141A;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                radial-gradient(rgba(42, 171, 238, 0.04) 1px, #0B141A 1px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        .story-ring {
+            background: linear-gradient(135deg, #2AABEE, #25D366, #a855f7, #f43f5e);
+            padding: 2.5px;
+        }
+        .story-ring-seen { background: #94a3b8; padding: 2px; }
+
+        .reels-snap {
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            scrollbar-width: none;
+        }
+        .reels-snap::-webkit-scrollbar { display: none; }
+        .reel-item { scroll-snap-align: start; scroll-snap-stop: always; }
+
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-disc { animation: spin-slow 4s linear infinite; }
+    </style>
+</head>
+<body class="bg-[#F0F2F5] dark:bg-tg-bgDark text-slate-800 dark:text-slate-100 h-[100dvh] w-screen flex flex-col transition-colors duration-200">
+
+    <!-- شريط الإشعار العام (Broadcast Banner) -->
+    <div id="broadcastBanner" class="hidden bg-gradient-to-l from-amber-500 via-orange-500 to-rose-500 text-white px-4 py-2 text-xs sm:text-sm font-extrabold flex items-center justify-between gap-3 z-50 shadow-md">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base shrink-0">📢</span>
+            <span id="broadcastBannerText" class="truncate"></span>
+        </div>
+        <button id="dismissBroadcastBtn" class="px-2 py-0.5 rounded-lg bg-black/20 hover:bg-black/30 text-[11px] shrink-0 cursor-pointer">إغلاق</button>
+    </div>
+
+    <!-- شاشة الحظر للمستخدمين المحظورين -->
+    <div id="bannedScreen" class="hidden fixed inset-0 z-[200] bg-slate-950 text-white flex items-center justify-center p-6 text-center">
+        <div class="max-w-sm space-y-4">
+            <div class="text-6xl">🚫</div>
+            <h1 class="text-2xl font-black text-rose-400">تم حظر حسابك</h1>
+            <p class="text-sm text-slate-300">تم تقييد وصولك إلى منصة طلاب البكالوريا من قبل إدارة المنصة. للتواصل مع الإدارة، راسل المهندس إبراهيم محمد.</p>
+        </div>
+    </div>
+
+    <!-- شاشة وضع الصيانة -->
+    <div id="maintenanceScreen" class="hidden fixed inset-0 z-[190] bg-slate-900/95 backdrop-blur-md text-white flex items-center justify-center p-6 text-center">
+        <div class="max-w-md space-y-4">
+            <div class="text-6xl">🛠️</div>
+            <h1 class="text-2xl font-black text-amber-400">المنصة في وضع الصيانة مؤقتاً</h1>
+            <p class="text-sm text-slate-300">يقوم المهندس إبراهيم محمد حالياً بإجراء تحديثات سريعة لتحسين التجربة. سنعود خلال لحظات!</p>
+            <button id="maintenanceAdminUnlockBtn" class="mt-4 px-5 py-2.5 rounded-xl bg-tg-blue text-white text-xs font-extrabold cursor-pointer">دخول الإدارة فقط</button>
+        </div>
+    </div>
+
+    <!-- ==================== الهيكل الرئيسي (Telegram Style) ==================== -->
+    <div class="flex flex-1 min-h-0 w-full overflow-hidden">
+
+        <!-- الشريط الجانبي (سطح المكتب) -->
+        <aside class="hidden md:flex flex-col items-center justify-between w-[76px] lg:w-[240px] bg-white dark:bg-tg-panelDark border-l border-slate-200 dark:border-tg-borderDark py-4 px-2 lg:px-3 shrink-0 z-30 select-none">
+            <div class="w-full space-y-4 overflow-y-auto">
+                <!-- الشعار -->
+                <div class="flex items-center justify-center lg:justify-start gap-2.5 px-1">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-tg-blue to-wa-green flex items-center justify-center text-white shadow-lg shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </div>
+                    <div class="hidden lg:block leading-tight min-w-0">
+                        <div class="font-black text-base text-slate-900 dark:text-white truncate">طلاب البكالوريا</div>
+                        <div class="text-[10px] font-bold text-tg-blue truncate">إعداد م. إبراهيم محمد</div>
+                    </div>
+                </div>
+
+                <!-- حالة الاتصال السحابي -->
+                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-[11px] font-bold">
+                    <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="cloudStatusText" class="truncate">جاري الاتصال...</span>
+                </div>
+
+                <!-- أزرار التنقل -->
+                <nav class="space-y-1 w-full">
+                    <button data-tab="feed" class="nav-tab-btn w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer">
+                        <span class="text-xl">🏠</span>
+                        <span class="hidden lg:inline">الرئيسية والمنشورات</span>
+                    </button>
+                    <button data-tab="chats" class="nav-tab-btn w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer">
+                        <span class="text-xl relative">💬</span>
+                        <span class="hidden lg:inline">المحادثات والمجموعات</span>
+                    </button>
+                    <button data-tab="reels" class="nav-tab-btn w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer">
+                        <span class="text-xl">🎬</span>
+                        <span class="hidden lg:inline">الريلزات التعليمية</span>
+                        <span class="hidden lg:inline mr-auto px-1.5 py-0.5 text-[9px] font-black rounded-md bg-rose-500 text-white">جديد</span>
+                    </button>
+                    <button data-tab="study" class="nav-tab-btn w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer">
+                        <span class="text-xl">📚</span>
+                        <span class="hidden lg:inline">مركز المذاكرة</span>
+                    </button>
+                    <button data-tab="admin" class="nav-tab-btn w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer">
+                        <span class="text-xl">🛡️</span>
+                        <span class="hidden lg:inline">لوحة تحكم الأدمن</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- أسفل الشريط الجانبي -->
+            <div class="w-full space-y-2 pt-2 border-t border-slate-200 dark:border-tg-borderDark">
+                <button id="shareBtnDesktop" class="w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2 rounded-xl bg-wa-green/15 text-emerald-600 dark:text-wa-green hover:bg-wa-green hover:text-white font-bold text-xs transition cursor-pointer">
+                    <span class="text-base">📤</span>
+                    <span class="hidden lg:inline">مشاركة المنصة</span>
+                </button>
+                <button id="themeToggleDesktop" class="w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-tg-hoverDark text-slate-600 dark:text-amber-400 font-bold text-xs transition cursor-pointer">
+                    <span class="theme-icon text-base">🌙</span>
+                    <span class="hidden lg:inline text-slate-700 dark:text-slate-200 theme-label">الوضع الليلي</span>
+                </button>
+                <button id="profileBtnDesktop" class="w-full flex items-center justify-center lg:justify-start gap-2.5 p-2 rounded-xl bg-slate-100 dark:bg-tg-inputDark hover:opacity-90 transition cursor-pointer">
+                    <div id="sideUserAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-tg-blue to-emerald-500 text-white font-black text-sm flex items-center justify-center shrink-0">ط</div>
+                    <div class="hidden lg:block text-right min-w-0 flex-1">
+                        <div id="sideUserName" class="text-xs font-extrabold truncate">تسجيل الدخول</div>
+                        <div id="sideUserRole" class="text-[10px] font-bold text-wa-green truncate">زائر</div>
+                    </div>
+                </button>
+                <div class="hidden lg:block text-center pt-1">
+                    <p class="text-[10px] font-bold text-slate-400">إعداد المهندس</p>
+                    <p class="text-[11px] font-black text-tg-blue">إبراهيم محمد</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <main class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden relative">
+
+            <!-- ==================== تبويب 1: الرئيسية (الاستوريهات + المنشورات) ==================== -->
+            <section id="tab-feed" class="tab-panel flex-1 overflow-y-auto p-3 sm:p-6">
+                <div class="max-w-2xl mx-auto space-y-5 pb-10">
+                    <!-- هيدر الموبايل -->
+                    <div class="flex md:hidden items-center justify-between gap-2 pb-1">
+                        <div>
+                            <h1 class="font-black text-lg text-slate-900 dark:text-white leading-none">طلاب البكالوريا</h1>
+                            <p class="text-[10px] font-bold text-tg-blue mt-0.5">إعداد المهندس إبراهيم محمد</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button class="share-trigger p-2 rounded-xl bg-wa-green/15 text-emerald-600 dark:text-wa-green text-sm cursor-pointer" title="مشاركة">📤</button>
+                            <button class="theme-toggle-mobile p-2 rounded-xl bg-white dark:bg-tg-panelDark shadow-sm cursor-pointer"><span class="theme-icon">🌙</span></button>
+                            <button id="profileBtnMobile" class="px-2.5 py-1.5 rounded-xl bg-tg-blue text-white text-xs font-extrabold cursor-pointer">حسابي</button>
+                        </div>
+                    </div>
+
+                    <!-- شريط الاستوريهات -->
+                    <div class="bg-white dark:bg-tg-panelDark rounded-3xl p-3.5 border border-slate-200 dark:border-tg-borderDark shadow-sm">
+                        <div id="storiesBar" class="flex items-center gap-3 overflow-x-auto pb-1"></div>
+                    </div>
+
+                    <!-- صندوق نشر منشور جديد -->
+                    <form id="newPostForm" class="bg-white dark:bg-tg-panelDark rounded-3xl p-4 border border-slate-200 dark:border-tg-borderDark shadow-sm space-y-3">
+                        <textarea id="postTextInput" rows="2" placeholder="شارك نصيحة، سؤالاً، أو ملخصاً مع زملائك..." class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none focus:ring-2 focus:ring-tg-blue resize-none"></textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="postTagSelect" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs font-bold outline-none cursor-pointer">
+                                    <option value="فيزياء">⚡ فيزياء</option>
+                                    <option value="رياضيات">📐 رياضيات</option>
+                                    <option value="كيمياء">🧪 كيمياء</option>
+                                    <option value="لغة عربية">📖 لغة عربية</option>
+                                    <option value="إنجليزي">🌍 إنجليزي</option>
+                                    <option value="تحفيز">🔥 تحفيز</option>
+                                </select>
+                                <input id="postImageInput" type="url" placeholder="رابط صورة (اختياري)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs outline-none w-36 sm:w-44">
+                            </div>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-tg-blue hover:bg-tg-darkBlue text-white font-extrabold text-xs shadow cursor-pointer transition">نشر الآن</button>
+                        </div>
+                    </form>
+
+                    <!-- قائمة المنشورات الحية -->
+                    <div id="feedPostsList" class="space-y-4"></div>
+                </div>
+            </section>
+
+            <!-- ==================== تبويب 2: المحادثات والمجموعات (WhatsApp Style) ==================== -->
+            <section id="tab-chats" class="tab-panel hidden flex-1 min-h-0 w-full overflow-hidden">
+                <!-- القائمة الجانبية -->
+                <div id="chatListPanel" class="w-full md:w-[330px] lg:w-[370px] flex flex-col h-full bg-white dark:bg-tg-panelDark border-l border-slate-200 dark:border-tg-borderDark shrink-0">
+                    <div class="px-4 py-3 border-b border-slate-200 dark:border-tg-borderDark flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-black text-base text-slate-900 dark:text-white leading-none">المحادثات والمجموعات</h2>
+                            <p class="text-[10px] font-bold text-wa-green mt-0.5">مزامنة فورية مباشرة</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="openNewGroupBtn" title="إنشاء مجموعة" class="p-2 rounded-xl bg-tg-blue/10 text-tg-blue hover:bg-tg-blue hover:text-white transition cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            </button>
+                            <button id="openAddFriendBtn" title="إضافة صديق" class="p-2 rounded-xl bg-wa-green/15 text-emerald-600 dark:text-wa-green hover:bg-wa-green hover:text-white transition cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3 space-y-2 shrink-0">
+                        <input id="chatSearchInput" type="text" placeholder="ابحث في المحادثات..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs font-semibold outline-none focus:ring-2 focus:ring-tg-blue">
+                        <div class="flex gap-1.5">
+                            <button data-cfilter="all" class="cfilter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-tg-blue text-white cursor-pointer">الكل</button>
+                            <button data-cfilter="group" class="cfilter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-tg-inputDark text-slate-600 dark:text-slate-300 cursor-pointer">المجموعات</button>
+                            <button data-cfilter="direct" class="cfilter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-tg-inputDark text-slate-600 dark:text-slate-300 cursor-pointer">الأصدقاء</button>
+                        </div>
+                    </div>
+                    <div id="conversationsList" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-tg-borderDark"></div>
+                </div>
+
+                <!-- نافذة الشات -->
+                <div id="chatWindowPanel" class="hidden md:flex flex-1 flex-col h-full wa-wallpaper relative min-w-0">
+                    <div class="px-3 sm:px-4 py-2.5 bg-white dark:bg-tg-panelDark border-b border-slate-200 dark:border-tg-borderDark flex items-center justify-between gap-2 z-10 shadow-sm">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <button id="mobileBackToChats" class="md:hidden p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-tg-hoverDark cursor-pointer">→</button>
+                            <div id="activeChatAvatar" class="w-10 h-10 rounded-full bg-tg-blue/15 flex items-center justify-center text-xl shrink-0">📚</div>
+                            <div class="min-w-0">
+                                <h2 id="activeChatName" class="font-extrabold text-sm truncate">جروب طلاب البكالوريا الرسمي</h2>
+                                <p id="activeChatStatus" class="text-[11px] font-bold text-wa-green truncate">متصل الآن</p>
+                            </div>
+                        </div>
+                        <button class="share-trigger px-3 py-1.5 rounded-xl bg-wa-green/15 text-emerald-600 dark:text-wa-green text-xs font-bold cursor-pointer">دعوة صديق</button>
+                    </div>
+
+                    <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-2.5"></div>
+
+                    <div id="replyBar" class="hidden px-4 py-2 bg-white/95 dark:bg-tg-panelDark/95 border-t border-slate-200 dark:border-tg-borderDark flex items-center justify-between gap-3">
+                        <div class="border-r-4 border-wa-green pr-3 min-w-0">
+                            <div id="replyBarSender" class="text-xs font-extrabold text-emerald-600 dark:text-wa-green"></div>
+                            <div id="replyBarText" class="text-xs text-slate-500 truncate"></div>
+                        </div>
+                        <button id="cancelReplyBtn" class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
+                    </div>
+
+                    <div id="emojiBar" class="hidden px-4 py-2 bg-white dark:bg-tg-panelDark border-t border-slate-200 dark:border-tg-borderDark flex flex-wrap gap-2">
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">😊</button>
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">🔥</button>
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">❤️</button>
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">👍</button>
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">📚</button>
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">✅</button>
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">🎯</button>
+                        <button type="button" class="emoji-pick text-xl cursor-pointer">👏</button>
+                    </div>
+
+                    <form id="chatMessageForm" class="px-2.5 sm:px-4 py-2.5 bg-white dark:bg-tg-panelDark border-t border-slate-200 dark:border-tg-borderDark flex items-center gap-2">
+                        <button type="button" id="toggleEmojiBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-tg-hoverDark text-xl cursor-pointer">😊</button>
+                        <input id="chatMessageInput" type="text" autocomplete="off" placeholder="اكتب رسالة..." class="flex-1 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-tg-inputDark text-sm outline-none focus:ring-2 focus:ring-wa-green/60">
+                        <button type="submit" class="p-2.5 rounded-full bg-wa-green hover:bg-emerald-600 text-white shadow-md transition cursor-pointer">
+                            <svg class="w-5 h-5 -rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ==================== تبويب 3: الريلزات (TikTok Vertical Snap) ==================== -->
+            <section id="tab-reels" class="tab-panel hidden flex-1 h-full bg-black relative overflow-hidden">
+                <button id="openAddReelBtn" class="absolute top-4 left-4 z-30 px-3.5 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-extrabold border border-white/25 hover:bg-white/30 cursor-pointer">
+                    + أضف ريلز
+                </button>
+                <div class="absolute top-4 right-4 z-30 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-white text-xs font-black">
+                    ريلزات البكالوريا • م. إبراهيم محمد
+                </div>
+                <div id="reelsContainer" class="reels-snap h-full w-full"></div>
+            </section>
+
+            <!-- ==================== تبويب 4: مركز المذاكرة ==================== -->
+            <section id="tab-study" class="tab-panel hidden flex-1 overflow-y-auto p-4 sm:p-6">
+                <div class="max-w-6xl mx-auto space-y-6 pb-10">
+                    <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-l from-tg-darkBlue via-tg-blue to-emerald-500 text-white shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">منصة طلاب البكالوريا</span>
+                            <h2 class="text-2xl sm:text-3xl font-black">مركز المذاكرة والتفوق</h2>
+                            <p class="text-sm text-white/90 mt-1">مواد دراسية، اختبارات تفاعلية، مذكرات PDF، وجدول مهام يومي.</p>
+                        </div>
+                        <div class="px-4 py-2.5 rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 text-center shrink-0">
+                            <div class="text-[11px] font-bold text-white/80">تطوير وإعداد</div>
+                            <div class="text-sm font-black">المهندس إبراهيم محمد</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button data-subtab="subjects" class="study-subtab-btn px-4 py-2 rounded-xl bg-tg-blue text-white font-bold text-xs cursor-pointer">📚 المواد الدراسية</button>
+                        <button data-subtab="quiz" class="study-subtab-btn px-4 py-2 rounded-xl bg-white dark:bg-tg-panelDark font-bold text-xs cursor-pointer">🧠 الاختبار التفاعلي</button>
+                        <button data-subtab="notes" class="study-subtab-btn px-4 py-2 rounded-xl bg-white dark:bg-tg-panelDark font-bold text-xs cursor-pointer">📄 مكتبة المذكرات</button>
+                        <button data-subtab="planner" class="study-subtab-btn px-4 py-2 rounded-xl bg-white dark:bg-tg-panelDark font-bold text-xs cursor-pointer">✅ جدول المذاكرة</button>
+                    </div>
+
+                    <div id="subtab-subjects" class="study-subpanel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+                    <div id="subtab-quiz" class="study-subpanel hidden bg-white dark:bg-tg-panelDark rounded-3xl p-6 border border-slate-200 dark:border-tg-borderDark max-w-2xl">
+                        <div id="quizSetupArea" class="space-y-4">
+                            <h3 class="text-xl font-black">اختبر معلوماتك الآن</h3>
+                            <select id="quizSubjectSelect" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm font-bold outline-none">
+                                <option value="all">جميع المواد (شامل)</option>
+                                <option value="arabic">اللغة العربية</option>
+                                <option value="english">اللغة الإنجليزية</option>
+                                <option value="chemistry">الكيمياء</option>
+                                <option value="programming">البرمجة</option>
+                            </select>
+                            <button id="startQuizBtn" class="w-full py-3 rounded-xl bg-tg-blue text-white font-extrabold cursor-pointer">ابدأ الاختبار</button>
+                        </div>
+                        <div id="quizActiveArea" class="hidden space-y-4">
+                            <div class="flex justify-between text-xs font-bold text-tg-blue">
+                                <span id="quizBadge"></span>
+                                <span id="quizCounter"></span>
+                            </div>
+                            <h3 id="quizQuestion" class="text-lg font-extrabold"></h3>
+                            <div id="quizOptions" class="space-y-2.5"></div>
+                            <div id="quizFeedback" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+                            <button id="nextQBtn" class="hidden w-full py-2.5 rounded-xl bg-wa-green text-white font-bold cursor-pointer">التالي ←</button>
+                        </div>
+                        <div id="quizResultArea" class="hidden text-center space-y-3 py-4">
+                            <div class="text-5xl">🏆</div>
+                            <div id="resScore" class="text-3xl font-black text-tg-blue"></div>
+                            <p id="resMsg" class="text-sm font-semibold text-slate-500"></p>
+                            <button id="restartQuizBtn" class="px-6 py-2.5 rounded-xl bg-tg-blue text-white font-bold cursor-pointer">إعادة الاختبار</button>
+                        </div>
+                    </div>
+
+                    <div id="subtab-notes" class="study-subpanel hidden space-y-4">
+                        <input id="notesSearch" type="text" placeholder="ابحث عن مذكرة PDF..." class="w-full max-w-md px-4 py-2.5 rounded-xl bg-white dark:bg-tg-panelDark border border-slate-200 dark:border-tg-borderDark text-sm outline-none">
+                        <div id="notesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+
+                    <div id="subtab-planner" class="study-subpanel hidden bg-white dark:bg-tg-panelDark rounded-3xl p-6 border border-slate-200 dark:border-tg-borderDark max-w-2xl space-y-4">
+                        <form id="taskForm" class="flex gap-2">
+                            <input id="taskInput" type="text" placeholder="أضف مهمة مذاكرة جديدة..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-wa-green text-white font-bold text-sm cursor-pointer">إضافة</button>
+                        </form>
+                        <ul id="taskList" class="space-y-2"></ul>
+                    </div>
+
+                    <footer class="pt-6 border-t border-slate-200 dark:border-tg-borderDark text-center space-y-1">
+                        <p class="text-sm font-black">منصة طلاب البكالوريا © 2026</p>
+                        <p class="text-xs font-extrabold text-tg-blue">إعداد المهندس إبراهيم محمد</p>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ==================== تبويب 5: لوحة تحكم الأدمن الكاملة ==================== -->
+            <section id="tab-admin" class="tab-panel hidden flex-1 overflow-y-auto p-4 sm:p-6">
+                <!-- بوابة التحقق للأدمن -->
+                <div id="adminLockScreen" class="max-w-md mx-auto mt-10 bg-white dark:bg-tg-panelDark rounded-3xl p-6 border border-slate-200 dark:border-tg-borderDark shadow-xl text-center space-y-4">
+                    <div class="text-5xl">🛡️</div>
+                    <h2 class="text-xl font-black">لوحة تحكم الإدارة</h2>
+                    <p class="text-xs text-slate-500">خاصة بالمهندس إبراهيم محمد. يلزم أن يكون حسابك مفعّلاً برتبة أدمن في قاعدة البيانات.</p>
+                    <form id="adminPinForm" class="space-y-3">
+                        <input id="adminPinInput" type="password" placeholder="أدخل رمز الأدمن..." class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-center font-bold tracking-widest outline-none focus:ring-2 focus:ring-tg-blue">
+                        <button type="submit" class="w-full py-3 rounded-xl bg-tg-blue text-white font-extrabold text-sm cursor-pointer">فتح لوحة التحكم</button>
+                    </form>
+                </div>
+
+                <!-- محتوى لوحة التحكم -->
+                <div id="adminDashboardContent" class="hidden max-w-6xl mx-auto space-y-6 pb-12">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-black">لوحة تحكم الأدمن الكاملة</h2>
+                            <p class="text-xs font-bold text-tg-blue">مرحباً المهندس إبراهيم محمد — تحكم كامل وفوري في المنصة</p>
+                        </div>
+                        <button id="lockAdminBtn" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-500 font-bold text-xs cursor-pointer">قفل اللوحة</button>
+                    </div>
+
+                    <!-- إحصائيات حية -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div class="bg-white dark:bg-tg-panelDark rounded-2xl p-4 border border-slate-200 dark:border-tg-borderDark"><div class="text-xs text-slate-500 font-bold">المستخدمون</div><div id="statUsers" class="text-2xl font-black text-tg-blue mt-1">0</div></div>
+                        <div class="bg-white dark:bg-tg-panelDark rounded-2xl p-4 border border-slate-200 dark:border-tg-borderDark"><div class="text-xs text-slate-500 font-bold">المنشورات</div><div id="statPosts" class="text-2xl font-black text-emerald-500 mt-1">0</div></div>
+                        <div class="bg-white dark:bg-tg-panelDark rounded-2xl p-4 border border-slate-200 dark:border-tg-borderDark"><div class="text-xs text-slate-500 font-bold">الريلزات</div><div id="statReels" class="text-2xl font-black text-rose-500 mt-1">0</div></div>
+                        <div class="bg-white dark:bg-tg-panelDark rounded-2xl p-4 border border-slate-200 dark:border-tg-borderDark"><div class="text-xs text-slate-500 font-bold">الاستوريهات</div><div id="statStories" class="text-2xl font-black text-purple-500 mt-1">0</div></div>
+                        <div class="bg-white dark:bg-tg-panelDark rounded-2xl p-4 border border-slate-200 dark:border-tg-borderDark"><div class="text-xs text-slate-500 font-bold">الرسائل</div><div id="statMessages" class="text-2xl font-black text-amber-500 mt-1">0</div></div>
+                    </div>
+
+                    <!-- الإشعار العام + إعدادات المنصة -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <form id="broadcastForm" class="bg-white dark:bg-tg-panelDark rounded-3xl p-5 border border-slate-200 dark:border-tg-borderDark space-y-3">
+                            <h3 class="font-black text-base">📢 إرسال إشعار عام (Broadcast) للجميع</h3>
+                            <input id="broadcastInput" type="text" placeholder="اكتب رسالة تظهر فوراً لكل المتصلين..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+                            <div class="flex gap-2">
+                                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-white font-extrabold text-xs cursor-pointer">إرسال للجميع الآن</button>
+                                <button type="button" id="clearBroadcastBtn" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-tg-inputDark text-xs font-bold cursor-pointer">مسح الشريط</button>
+                            </div>
+                        </form>
+                        <div class="bg-white dark:bg-tg-panelDark rounded-3xl p-5 border border-slate-200 dark:border-tg-borderDark space-y-3">
+                            <h3 class="font-black text-base">⚙️ التحكم في حالة المنصة</h3>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-tg-inputDark cursor-pointer">
+                                <span class="text-xs font-bold">تفعيل وضع الصيانة (إيقاف المنصة للطلاب)</span>
+                                <input id="toggleMaintenance" type="checkbox" class="accent-rose-500 w-5 h-5">
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-tg-inputDark cursor-pointer">
+                                <span class="text-xs font-bold">إغلاق النشر مؤقتاً للطلاب</span>
+                                <input id="togglePostingLock" type="checkbox" class="accent-amber-500 w-5 h-5">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- إدارة المستخدمين -->
+                    <div class="bg-white dark:bg-tg-panelDark rounded-3xl p-5 border border-slate-200 dark:border-tg-borderDark space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-black text-base">👥 إدارة المستخدمين</h3>
+                            <input id="adminUserSearch" type="text" placeholder="ابحث عن مستخدم..." class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs outline-none">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-xs">
+                                <thead class="text-slate-500 border-b border-slate-200 dark:border-tg-borderDark">
+                                    <tr>
+                                        <th class="py-2 px-2">الاسم</th>
+                                        <th class="py-2 px-2">الشعبة</th>
+                                        <th class="py-2 px-2">الصلاحية</th>
+                                        <th class="py-2 px-2">الحالة</th>
+                                        <th class="py-2 px-2">تحكم</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersTable" class="divide-y divide-slate-100 dark:divide-tg-borderDark"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- إدارة المحتوى -->
+                    <div class="bg-white dark:bg-tg-panelDark rounded-3xl p-5 border border-slate-200 dark:border-tg-borderDark space-y-4">
+                        <h3 class="font-black text-base">🧹 إدارة وحذف المحتوى</h3>
+                        <div id="adminContentList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- الشريط السفلي للموبايل -->
+    <nav class="md:hidden h-16 bg-white dark:bg-tg-panelDark border-t border-slate-200 dark:border-tg-borderDark flex items-center justify-around px-1 shrink-0 z-30">
+        <button data-tab="feed" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-[10px] font-bold cursor-pointer"><span class="text-xl">🏠</span><span>الرئيسية</span></button>
+        <button data-tab="chats" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-[10px] font-bold cursor-pointer"><span class="text-xl">💬</span><span>المحادثات</span></button>
+        <button data-tab="reels" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-[10px] font-bold cursor-pointer"><span class="text-xl">🎬</span><span>الريلزات</span></button>
+        <button data-tab="study" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-[10px] font-bold cursor-pointer"><span class="text-xl">📚</span><span>المذاكرة</span></button>
+        <button data-tab="admin" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-[10px] font-bold cursor-pointer"><span class="text-xl">🛡️</span><span>الأدمن</span></button>
+    </nav>
+
+    <!-- ==================== النوافذ المنبثقة (Modals) ==================== -->
+
+    <!-- نافذة تسجيل الدخول / إنشاء الحساب -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-white dark:bg-tg-panelDark rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="font-black text-lg">حساب الطالب</h3>
+                <button id="closeAuthModal" class="cursor-pointer text-slate-400">✕</button>
+            </div>
+            <div class="flex gap-2 bg-slate-100 dark:bg-tg-inputDark p-1 rounded-xl">
+                <button id="authTabLogin" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-tg-blue text-white cursor-pointer">تسجيل الدخول</button>
+                <button id="authTabRegister" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">حساب جديد</button>
+            </div>
+            <form id="authForm" class="space-y-3">
+                <input id="authName" type="text" placeholder="الاسم بالكامل" class="hidden w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+                <select id="authTrack" class="hidden w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm font-bold outline-none">
+                    <option value="علمي علوم">علمي علوم</option>
+                    <option value="علمي رياضة">علمي رياضة</option>
+                    <option value="أدبي">أدبي</option>
+                </select>
+                <input id="authEmail" type="email" required placeholder="البريد الإلكتروني" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+                <input id="authPassword" type="password" required placeholder="كلمة المرور (6 أحرف فأكثر)" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-tg-blue text-white font-extrabold text-sm cursor-pointer">دخول الآن</button>
+            </form>
+            <button id="quickGuestBtn" class="w-full py-2.5 rounded-xl bg-wa-green/15 text-emerald-600 dark:text-wa-green font-extrabold text-xs cursor-pointer">دخول سريع كطالب ضيف</button>
+            <button id="logoutBtn" class="hidden w-full py-2 rounded-xl bg-rose-500/15 text-rose-500 font-bold text-xs cursor-pointer">تسجيل الخروج</button>
+            <div class="pt-2 border-t border-slate-200 dark:border-tg-borderDark text-center">
+                <p class="text-[11px] font-bold text-slate-400">منصة طلاب البكالوريا</p>
+                <p class="text-xs font-black text-tg-blue">إعداد المهندس إبراهيم محمد</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة مشاركة المنصة -->
+    <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-white dark:bg-tg-panelDark rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center">
+            <div class="flex justify-between items-center">
+                <h3 class="font-black text-base">مشاركة منصة طلاب البكالوريا</h3>
+                <button id="closeShareModal" class="cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-slate-500">شارك الرابط مع أصدقائك لينضموا ويتفاعلوا معك مباشرة!</p>
+            <div class="flex gap-2">
+                <input id="shareUrlInput" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs outline-none">
+                <button id="copyShareUrlBtn" class="px-4 py-2 rounded-xl bg-tg-blue text-white text-xs font-bold cursor-pointer">نسخ</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <a id="shareWhatsappLink" target="_blank" class="py-2.5 rounded-xl bg-wa-green text-white text-xs font-extrabold">واتساب</a>
+                <a id="shareTelegramLink" target="_blank" class="py-2.5 rounded-xl bg-tg-blue text-white text-xs font-extrabold">تيليجرام</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- عارض الاستوري -->
+    <div id="storyViewerModal" class="hidden fixed inset-0 z-50 bg-black flex items-center justify-center">
+        <div class="relative w-full max-w-md h-full sm:h-[90vh] sm:rounded-3xl overflow-hidden flex flex-col justify-between p-4" id="storyViewerBg">
+            <div class="z-20 space-y-3">
+                <div class="h-1 bg-white/30 rounded-full overflow-hidden"><div id="storyProgressFill" class="h-full bg-white w-0"></div></div>
+                <div class="flex items-center justify-between text-white">
+                    <div class="flex items-center gap-2.5">
+                        <div id="svAvatar" class="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center text-lg"></div>
+                        <div><div id="svAuthor" class="font-extrabold text-sm"></div><div id="svTime" class="text-[10px] opacity-80"></div></div>
+                    </div>
+                    <button id="closeStoryViewer" class="p-2 rounded-full bg-black/30 text-white cursor-pointer">✕</button>
+                </div>
+            </div>
+            <div class="z-10 flex-1 flex items-center justify-center text-center px-6">
+                <p id="svText" class="text-white text-2xl font-black leading-relaxed drop-shadow-lg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- إضافة ستوري -->
+    <div id="addStoryModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+        <form id="addStoryForm" class="bg-white dark:bg-tg-panelDark rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center"><h3 class="font-black text-base">إضافة ستوري جديد</h3><button type="button" id="closeAddStory" class="cursor-pointer">✕</button></div>
+            <textarea id="newStoryText" required rows="3" placeholder="اكتب حالتك اليوم..." class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none"></textarea>
+            <select id="newStoryColor" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs font-bold outline-none">
+                <option value="from-tg-blue to-emerald-500">أزرق تيليجرام × أخضر</option>
+                <option value="from-purple-600 to-pink-500">بنفسجي × وردي</option>
+                <option value="from-amber-500 to-rose-500">ذهبي × أحمر</option>
+            </select>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-tg-blue text-white font-extrabold text-sm cursor-pointer">نشر الاستوري</button>
+        </form>
+    </div>
+
+    <!-- إضافة مجموعة -->
+    <div id="newGroupModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+        <form id="newGroupForm" class="bg-white dark:bg-tg-panelDark rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center"><h3 class="font-black text-base">إنشاء مجموعة جديدة</h3><button type="button" id="closeNewGroup" class="cursor-pointer">✕</button></div>
+            <input id="newGroupName" required type="text" placeholder="اسم المجموعة" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+            <select id="newGroupIcon" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm font-bold outline-none">
+                <option value="📚">📚 مذاكرة عامة</option>
+                <option value="⚡">⚡ فيزياء</option>
+                <option value="🧪">🧪 كيمياء</option>
+                <option value="📐">📐 رياضيات</option>
+            </select>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-wa-green text-white font-extrabold text-sm cursor-pointer">إنشاء</button>
+        </form>
+    </div>
+
+    <!-- إضافة صديق -->
+    <div id="addFriendModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+        <form id="addFriendForm" class="bg-white dark:bg-tg-panelDark rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center"><h3 class="font-black text-base">إضافة محادثة صديق</h3><button type="button" id="closeAddFriend" class="cursor-pointer">✕</button></div>
+            <input id="newFriendName" required type="text" placeholder="اسم الصديق" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-tg-blue text-white font-extrabold text-sm cursor-pointer">بدء المحادثة</button>
+        </form>
+    </div>
+
+    <!-- إضافة ريلز -->
+    <div id="addReelModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+        <form id="addReelForm" class="bg-white dark:bg-tg-panelDark rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center"><h3 class="font-black text-base">إضافة ريلز تعليمي</h3><button type="button" id="closeAddReel" class="cursor-pointer">✕</button></div>
+            <input id="reelTitleInput" required type="text" placeholder="عنوان سريع" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none">
+            <textarea id="reelBodyInput" required rows="3" placeholder="المعلومة أو التلخيص..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-sm outline-none"></textarea>
+            <input id="reelTagsInput" type="text" placeholder="#بكالوريا #فيزياء" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs outline-none">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-sm cursor-pointer">نشر الريلز</button>
+        </form>
+    </div>
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[150] px-5 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold shadow-2xl"></div>
+
+    <!-- ==================== السكربت الرئيسي + Firebase ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ---- تهيئة الحالة العامة ----
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bac-students-ibrahim';
+        let db = null, auth = null, currentAuthUser = null;
+        let isCloudReady = false;
+        let isAdminUnlocked = false;
+
+        let currentProfile = { uid: 'local', name: 'طالب البكالوريا', track: 'علمي علوم', role: 'طالب', banned: false };
+        let platformSettings = { broadcast: '', maintenance: false, postingLocked: false };
+
+        let allUsers = [];
+        let stories = [
+            { id: 's1', author: 'م. إبراهيم محمد', authorUid: 'admin', avatar: '👨‍💻', text: 'أهلاً بكم في منصة طلاب البكالوريا السحابية! بالتوفيق للجميع 🚀', time: 'الآن', color: 'from-tg-blue to-emerald-500', seen: false }
+        ];
+        let posts = [
+            { id: 'p1', author: 'المهندس إبراهيم محمد', authorUid: 'admin', badge: 'أدمن', avatar: '👨‍💻', tag: 'تحفيز', time: 'منذ دقائق', text: 'تم تفعيل المزامنة السحابية الحية ولوحة التحكم الكاملة! شاركوا المنصة مع زملائكم وابدأوا المذاكرة والتفاعل الآن.', likes: 15, likedBy: [], comments: [] }
+        ];
+        let comments = [];
+        let reels = [
+            { id: 'r1', author: 'المهندس إبراهيم محمد', authorUid: 'admin', avatar: '👨‍💻', title: 'سر المذاكرة الذكية في 30 ثانية', body: 'تقنية البومودورو: 25 دقيقة تركيز تام + 5 دقائق راحة لمضاعفة الاستيعاب.', tags: '#بكالوريا #مذاكرة', likes: 48, bg: 'from-slate-900 via-sky-900 to-emerald-900' }
+        ];
+        let conversations = [
+            { id: 'grp_main', type: 'group', name: 'جروب طلاب البكالوريا الرسمي', icon: '📚', status: 'مزامنة مباشرة', lastMsg: 'أهلاً بالجميع في الجروب الرسمي!', lastTime: 'الآن' },
+            { id: 'grp_phys', type: 'group', name: 'عمالقة الفيزياء والكيمياء', icon: '⚡', status: 'مجموعة دراسية', lastMsg: 'اسأل أي سؤال في المنهج', lastTime: 'اليوم' }
+        ];
+        let allMessages = [
+            { id: 'm1', chatId: 'grp_main', sender: 'المهندس إبراهيم محمد', senderUid: 'admin', text: 'أهلاً بكم في شات طلاب البكالوريا المباشر! ✨', time: 'الآن', ts: 1 }
+        ];
+
+        let activeChatId = 'grp_main';
+        let chatFilter = 'all';
+        let replyTarget = null;
+        let authMode = 'login';
+        let storyTimer = null;
+
+        const subjects = [
+            { name: 'اللغة العربية', icon: '📖', desc: 'النحو والبلاغة والأدب والنصوص المتحررة' },
+            { name: 'اللغة الإنجليزية', icon: '🌍', desc: 'Grammar & Vocabulary ومهارات المقال' },
+            { name: 'الكيمياء', icon: '🧪', desc: 'بنية الذرة وأعداد الكم والجدول الدوري' },
+            { name: 'البرمجة', icon: '💻', desc: 'أساسيات Python وتطوير الويب' },
+            { name: 'التاريخ', icon: '🏛️', desc: 'الحضارة الإسلامية والفتوحات' },
+            { name: 'الفلسفة والمنطق', icon: '🧠', desc: 'الموقف الفلسفي والحدود المنطقية' }
+        ];
+        const quizData = [
+            { sub: 'arabic', name: 'العربية', q: 'يُنصب الفعل المضارع بعد الأدوات التالية ما عدا:', opts: ['أنْ', 'كي', 'لم', 'حتى'], ans: 2, exp: '(لم) أداة جزم.' },
+            { sub: 'english', name: 'الإنجليزية', q: 'You ______ wear a seatbelt while driving.', opts: ['must', 'might', 'could', 'don\'t have to'], ans: 0, exp: 'must للإلزام.' },
+            { sub: 'chemistry', name: 'الكيمياء', q: 'عدد الكم الذي يحدد طاقة المستويات الرئيسية:', opts: ['mₗ', 'n', 'mₛ', 'l'], ans: 1, exp: 'عدد الكم الرئيسي n.' },
+            { sub: 'programming', name: 'البرمجة', q: 'رمز المقارنة (هل يساوي) في Python:', opts: ['=', '==', '!=', ':='], ans: 1, exp: '== للمقارنة.' }
+        ];
+        const notesData = [
+            { title: 'ملخص النحو الشامل PDF', pages: '18 صفحة' },
+            { title: 'مراجعة إنجليزي ليلة الامتحان PDF', pages: '24 صفحة' },
+            { title: 'خرائط ذهنية: الكيمياء الباب الأول', pages: '12 صفحة' },
+            { title: 'دليل Python للمبتدئين', pages: '30 صفحة' }
+        ];
+        let tasks = [];
+
+        // ---- دوال مساعدة وصلاحيات ----
+        window.showToast = (msg) => {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => t.classList.add('hidden'), 2600);
+        };
+        const getTimeNow = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        const pubCol = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+        const pubDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+        const hasSignedInAccount = () => Boolean(currentAuthUser && currentAuthUser.uid);
+        const isCloudAdmin = () => hasSignedInAccount() && !currentProfile.banned && currentProfile.role === 'أدمن';
+
+        function canOpenAdminDashboard() {
+            return isCloudAdmin();
+        }
+
+        function updateAdminGateUI() {
+            const unlocked = canOpenAdminDashboard() && isAdminUnlocked;
+            document.getElementById('adminLockScreen').classList.toggle('hidden', unlocked);
+            document.getElementById('adminDashboardContent').classList.toggle('hidden', !unlocked);
+        }
+
+        // ---- الاتصال بـ Firebase ----
+        async function initFirebase() {
+            const dot = document.getElementById('cloudStatusDot');
+            const txt = document.getElementById('cloudStatusText');
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    txt.textContent = 'وضع محلي (تجريبي)';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    currentAuthUser = user;
+                    if (!user) {
+                        isCloudReady = false;
+                        isAdminUnlocked = false;
+                        updateAdminGateUI();
+                        return;
+                    }
+                    isCloudReady = true;
+                    dot.className = 'w-2 h-2 rounded-full bg-wa-green';
+                    txt.textContent = 'متصل سحابياً (مباشر)';
+
+                    // مزامنة ملف المستخدم الحالي (دور افتراضي: طالب ولا يُمنح أدمن ذاتياً من العميل)
+                    const userRef = pubDoc('users', user.uid);
+                    const snap = await getDoc(userRef);
+                    if (snap.exists()) {
+                        currentProfile = { uid: user.uid, ...snap.data(), role: snap.data().role || 'طالب', banned: !!snap.data().banned };
+                    } else {
+                        currentProfile = {
+                            uid: user.uid,
+                            name: user.displayName || 'طالب البكالوريا',
+                            email: user.email || '',
+                            track: 'علمي علوم',
+                            role: 'طالب',
+                            banned: false,
+                            lastSeen: Date.now()
+                        };
+                        await setDoc(userRef, currentProfile);
+                    }
+                    if (!isCloudAdmin()) isAdminUnlocked = false;
+                    syncProfileUI();
+                    subscribeRealtime();
+                });
+            } catch (err) {
+                console.error(err);
+                txt.textContent = 'وضع محلي';
+            }
+        }
+
+        function subscribeRealtime() {
+            if (!currentAuthUser || !db) return;
+
+            // إعدادات المنصة (إشعار عام + صيانة)
+            onSnapshot(pubDoc('settings', 'global'), (snap) => {
+                if (snap.exists()) {
+                    platformSettings = snap.data();
+                    applyPlatformSettings();
+                }
+            }, (e) => console.error(e));
+
+            // المستخدمون
+            onSnapshot(pubCol('users'), (snap) => {
+                allUsers = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+                const me = allUsers.find(u => u.uid === currentAuthUser.uid);
+                if (me) {
+                    currentProfile = { ...me, role: me.role || 'طالب', banned: !!me.banned };
+                    if (!isCloudAdmin()) isAdminUnlocked = false;
+                    syncProfileUI();
+                }
+                renderAdmin();
+            }, (e) => console.error(e));
+
+            // المنشورات
+            onSnapshot(pubCol('posts'), (snap) => {
+                const cloudPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                if (cloudPosts.length) posts = cloudPosts;
+                renderFeed();
+                renderAdmin();
+            }, (e) => console.error(e));
+
+            // التعليقات
+            onSnapshot(pubCol('comments'), (snap) => {
+                comments = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+                renderFeed();
+            }, (e) => console.error(e));
+
+            // الاستوريهات
+            onSnapshot(pubCol('stories'), (snap) => {
+                const cloudStories = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                if (cloudStories.length) stories = cloudStories;
+                renderStories();
+                renderAdmin();
+            }, (e) => console.error(e));
+
+            // الريلزات
+            onSnapshot(pubCol('reels'), (snap) => {
+                const cloudReels = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                if (cloudReels.length) reels = cloudReels;
+                renderReels();
+                renderAdmin();
+            }, (e) => console.error(e));
+
+            // المحادثات
+            onSnapshot(pubCol('conversations'), (snap) => {
+                const cloudConv = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (cloudConv.length) conversations = cloudConv;
+                renderConversations();
+            }, (e) => console.error(e));
+
+            // الرسائل
+            onSnapshot(pubCol('messages'), (snap) => {
+                const cloudMsgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+                if (cloudMsgs.length) allMessages = cloudMsgs;
+                renderMessages();
+                renderAdmin();
+            }, (e) => console.error(e));
+        }
+
+        function applyPlatformSettings() {
+            const banner = document.getElementById('broadcastBanner');
+            if (platformSettings.broadcast) {
+                document.getElementById('broadcastBannerText').textContent = platformSettings.broadcast;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+            const adminBypass = isCloudAdmin();
+            document.getElementById('maintenanceScreen').classList.toggle('hidden', !(platformSettings.maintenance && !adminBypass));
+            document.getElementById('toggleMaintenance').checked = !!platformSettings.maintenance;
+            document.getElementById('togglePostingLock').checked = !!platformSettings.postingLocked;
+        }
+
+        function syncProfileUI() {
+            document.getElementById('sideUserName').textContent = currentProfile.name || 'طالب البكالوريا';
+            document.getElementById('sideUserAvatar').textContent = (currentProfile.name || 'ط').charAt(0);
+            document.getElementById('sideUserRole').textContent = `${currentProfile.role || 'طالب'} • ${currentProfile.track || 'علمي'}`;
+            document.getElementById('bannedScreen').classList.toggle('hidden', !currentProfile.banned);
+            updateAdminGateUI();
+            applyPlatformSettings();
+        }
+
+        // ---- الوضع الليلي ----
+        const setDark = (d) => {
+            document.documentElement.classList.toggle('dark', d);
+            document.querySelectorAll('.theme-icon').forEach(el => el.textContent = d ? '☀️' : '🌙');
+            document.querySelectorAll('.theme-label').forEach(el => el.textContent = d ? 'الوضع النهاري' : 'الوضع الليلي');
+        };
+        document.getElementById('themeToggleDesktop').onclick = () => setDark(!document.documentElement.classList.contains('dark'));
+        document.querySelectorAll('.theme-toggle-mobile').forEach(b => b.onclick = () => setDark(!document.documentElement.classList.contains('dark')));
+
+        // ---- التبويبات ----
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = `nav-tab-btn w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer ${active ? 'bg-tg-blue text-white shadow-md' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-tg-hoverDark'}`;
+            });
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                btn.className = `mobile-tab-btn flex flex-col items-center gap-0.5 text-[10px] font-bold cursor-pointer ${btn.dataset.tab === tab ? 'text-tg-blue' : 'text-slate-500 dark:text-slate-400'}`;
+            });
+            if (tab === 'admin') {
+                updateAdminGateUI();
+                if (canOpenAdminDashboard() && isAdminUnlocked) renderAdmin();
+            }
+        }
+        document.querySelectorAll('.nav-tab-btn, .mobile-tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+        // ---- مشاركة المنصة ----
+        function openShareModal() {
+            const url = window.location.href;
+            const shareText = `انضم الآن إلى منصة "طلاب البكالوريا" (إعداد المهندس إبراهيم محمد) للمذاكرة والدردشة والريلزات التعليمية!\n${url}`;
+            document.getElementById('shareUrlInput').value = url;
+            document.getElementById('shareWhatsappLink').href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+            document.getElementById('shareTelegramLink').href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('منصة طلاب البكالوريا - إعداد المهندس إبراهيم محمد')}`;
+            if (navigator.share) {
+                navigator.share({ title: 'طلاب البكالوريا', text: 'منصة طلاب البكالوريا - إعداد المهندس إبراهيم محمد', url }).catch(() => {
+                    document.getElementById('shareModal').classList.remove('hidden');
+                    document.getElementById('shareModal').classList.add('flex');
+                });
+            } else {
+                document.getElementById('shareModal').classList.remove('hidden');
+                document.getElementById('shareModal').classList.add('flex');
+            }
+        }
+        document.getElementById('shareBtnDesktop').onclick = openShareModal;
+        document.querySelectorAll('.share-trigger').forEach(b => b.onclick = openShareModal);
+        document.getElementById('closeShareModal').onclick = () => document.getElementById('shareModal').classList.add('hidden');
+        document.getElementById('copyShareUrlBtn').onclick = () => {
+            const inp = document.getElementById('shareUrlInput');
+            inp.select();
+            document.execCommand('copy');
+            showToast('تم نسخ رابط المنصة بنجاح!');
+        };
+
+        // ---- المصادقة والحساب ----
+        const openAuth = () => {
+            document.getElementById('logoutBtn').classList.toggle('hidden', !currentAuthUser || currentAuthUser.isAnonymous);
+            document.getElementById('authModal').classList.remove('hidden');
+            document.getElementById('authModal').classList.add('flex');
+        };
+        document.getElementById('profileBtnDesktop').onclick = openAuth;
+        document.getElementById('profileBtnMobile').onclick = openAuth;
+        document.getElementById('closeAuthModal').onclick = () => document.getElementById('authModal').classList.add('hidden');
+
+        document.getElementById('authTabLogin').onclick = () => {
+            authMode = 'login';
+            document.getElementById('authName').classList.add('hidden');
+            document.getElementById('authTrack').classList.add('hidden');
+            document.getElementById('authSubmitBtn').textContent = 'دخول الآن';
+            document.getElementById('authTabLogin').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-tg-blue text-white cursor-pointer';
+            document.getElementById('authTabRegister').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer';
+        };
+        document.getElementById('authTabRegister').onclick = () => {
+            authMode = 'register';
+            document.getElementById('authName').classList.remove('hidden');
+            document.getElementById('authTrack').classList.remove('hidden');
+            document.getElementById('authSubmitBtn').textContent = 'إنشاء الحساب';
+            document.getElementById('authTabRegister').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-tg-blue text-white cursor-pointer';
+            document.getElementById('authTabLogin').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer';
+        };
+
+        document.getElementById('authForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim();
+            const pass = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+            const track = document.getElementById('authTrack').value;
+
+            if (!auth) {
+                currentProfile.name = name;
+                currentProfile.role = 'طالب';
+                currentProfile.banned = false;
+                isAdminUnlocked = false;
+                syncProfileUI();
+                document.getElementById('authModal').classList.add('hidden');
+                showToast('تم تسجيل الدخول محلياً بصلاحية طالب');
+                return;
+            }
+            try {
+                if (authMode === 'register') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    await setDoc(pubDoc('users', cred.user.uid), {
+                        uid: cred.user.uid,
+                        name,
+                        email,
+                        track,
+                        role: 'طالب',
+                        banned: false,
+                        lastSeen: Date.now()
+                    });
+                    isAdminUnlocked = false;
+                    showToast('تم إنشاء حسابك بنجاح!');
+                } else {
+                    const cred = await signInWithEmailAndPassword(auth, email, pass);
+                    const snap = await getDoc(pubDoc('users', cred.user.uid));
+                    if (!snap.exists()) {
+                        await setDoc(pubDoc('users', cred.user.uid), {
+                            uid: cred.user.uid,
+                            name: cred.user.displayName || email.split('@')[0],
+                            email,
+                            track: 'علمي علوم',
+                            role: 'طالب',
+                            banned: false,
+                            lastSeen: Date.now()
+                        });
+                    } else {
+                        await setDoc(pubDoc('users', cred.user.uid), { lastSeen: Date.now() }, { merge: true });
+                    }
+                    isAdminUnlocked = false;
+                    showToast('تم تسجيل الدخول بنجاح!');
+                }
+                document.getElementById('authModal').classList.add('hidden');
+            } catch (err) {
+                showToast('تأكد من صحة البريد وكلمة المرور (6 أحرف فأكثر)');
+            }
+        };
+        document.getElementById('quickGuestBtn').onclick = () => {
+            document.getElementById('authModal').classList.add('hidden');
+            showToast('أهلاً بك كطالب ضيف!');
+        };
+        document.getElementById('logoutBtn').onclick = async () => {
+            isAdminUnlocked = false;
+            if (auth) await signOut(auth);
+            document.getElementById('authModal').classList.add('hidden');
+            updateAdminGateUI();
+            showToast('تم تسجيل الخروج');
+        };
+
+        // ---- الاستوريهات ----
+        function renderStories() {
+            const bar = document.getElementById('storiesBar');
+            bar.innerHTML = `<button onclick="window.openAddStory()" class="flex flex-col items-center gap-1 shrink-0 cursor-pointer">
+                <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-tg-inputDark border-2 border-dashed border-tg-blue flex items-center justify-center text-tg-blue font-black text-xl">+</div>
+                <span class="text-[10px] font-bold">حالتك</span>
+            </button>`;
+            stories.forEach((s, idx) => {
+                bar.innerHTML += `<button onclick="window.openStoryViewer(${idx})" class="flex flex-col items-center gap-1 shrink-0 cursor-pointer">
+                    <div class="rounded-full ${s.seen ? 'story-ring-seen' : 'story-ring'}">
+                        <div class="w-11 h-11 rounded-full bg-white dark:bg-tg-panelDark flex items-center justify-center text-xl">${s.avatar || '😎'}</div>
+                    </div>
+                    <span class="text-[10px] font-bold max-w-[58px] truncate">${(s.author || 'طالب').split(' ')[0]}</span>
+                </button>`;
+            });
+        }
+        window.openAddStory = () => {
+            document.getElementById('addStoryModal').classList.remove('hidden');
+            document.getElementById('addStoryModal').classList.add('flex');
+        };
+        document.getElementById('closeAddStory').onclick = () => document.getElementById('addStoryModal').classList.add('hidden');
+        document.getElementById('addStoryForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!hasSignedInAccount()) { showToast('يجب تسجيل الدخول أولاً'); return; }
+            if (currentProfile.banned) { showToast('حسابك محظور'); return; }
+            if (platformSettings.postingLocked && !isCloudAdmin()) { showToast('النشر مغلق مؤقتاً من الإدارة'); return; }
+            const newS = { author: currentProfile.name, authorUid: currentAuthUser.uid, avatar: '😎', text: document.getElementById('newStoryText').value.trim(), time: getTimeNow(), color: document.getElementById('newStoryColor').value, ts: Date.now() };
+            if (isCloudReady) await addDoc(pubCol('stories'), newS);
+            else { stories.unshift({ id: 's' + Date.now(), ...newS }); renderStories(); }
+            document.getElementById('addStoryForm').reset();
+            document.getElementById('addStoryModal').classList.add('hidden');
+            showToast('تم نشر الاستوري!');
+        };
+        window.openStoryViewer = (idx) => {
+            const s = stories[idx];
+            if (!s) return;
+            document.getElementById('storyViewerBg').className = `relative w-full max-w-md h-full sm:h-[90vh] sm:rounded-3xl overflow-hidden flex flex-col justify-between p-4 bg-gradient-to-br ${s.color || 'from-tg-blue to-emerald-500'}`;
+            document.getElementById('svAvatar').textContent = s.avatar || '😎';
+            document.getElementById('svAuthor').textContent = s.author;
+            document.getElementById('svTime').textContent = s.time || '';
+            document.getElementById('svText').textContent = s.text;
+            document.getElementById('storyViewerModal').classList.remove('hidden');
+            clearInterval(storyTimer);
+            let p = 0;
+            storyTimer = setInterval(() => {
+                p += 2;
+                document.getElementById('storyProgressFill').style.width = p + '%';
+                if (p >= 100) { clearInterval(storyTimer); document.getElementById('storyViewerModal').classList.add('hidden'); }
+            }, 100);
+        };
+        document.getElementById('closeStoryViewer').onclick = () => { clearInterval(storyTimer); document.getElementById('storyViewerModal').classList.add('hidden'); };
+
+        // ---- المنشورات والتعليقات ----
+        function getPostComments(post) {
+            const fromCollection = comments.filter(c => c.postId === post.id);
+            if (fromCollection.length) return fromCollection;
+            return post.comments || [];
+        }
+
+        function renderFeed() {
+            const list = document.getElementById('feedPostsList');
+            list.innerHTML = '';
+            const actorUid = currentAuthUser ? currentAuthUser.uid : currentProfile.uid;
+            posts.forEach((p, idx) => {
+                const isOwner = Boolean(p.authorUid && actorUid && p.authorUid === actorUid);
+                const canDel = isCloudAdmin() || isOwner;
+                const canEdit = isCloudAdmin() || isOwner;
+                const liked = (p.likedBy || []).includes(actorUid);
+                const postComments = getPostComments(p);
+                const el = document.createElement('article');
+                el.className = 'bg-white dark:bg-tg-panelDark rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-tg-borderDark shadow-sm space-y-3';
+                el.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-full bg-tg-blue/15 flex items-center justify-center text-xl">${p.avatar || '👨‍🎓'}</div>
+                            <div>
+                                <div class="font-extrabold text-sm flex items-center gap-1.5">${p.author} <span class="px-2 py-0.5 text-[9px] rounded-full bg-tg-blue/15 text-tg-blue font-black">${p.badge || 'طالب'}</span></div>
+                                <div class="text-[10px] text-slate-400">${p.time || ''}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-tg-inputDark text-[10px] font-bold">#${p.tag || 'عام'}</span>
+                            ${canEdit ? `<button onclick="window.editPost('${p.id}', ${idx})" class="text-tg-blue text-xs font-bold cursor-pointer">تعديل</button>` : ''}
+                            ${canDel ? `<button onclick="window.deletePost('${p.id}')" class="text-rose-500 text-xs font-bold cursor-pointer">حذف</button>` : ''}
+                        </div>
+                    </div>
+                    <p class="text-sm leading-relaxed">${p.text}</p>
+                    ${p.image ? `<img src="${p.image}" onerror="this.remove()" class="rounded-2xl w-full max-h-72 object-cover">` : ''}
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-tg-borderDark text-xs font-bold">
+                        <button onclick="window.likePost('${p.id}', ${idx})" class="px-3 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-900/20 ${liked ? 'text-rose-500' : 'text-slate-500'} cursor-pointer">${liked ? '❤️' : '🤍'} ${p.likes || 0}</button>
+                        <button onclick="window.showToast('تم نسخ رابط المنشور!')" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-tg-hoverDark text-slate-500 cursor-pointer">🔗 مشاركة</button>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${postComments.map(c => {
+                            const canDelComment = isCloudAdmin() || (c.authorUid && actorUid && c.authorUid === actorUid);
+                            return `<div class="p-2 rounded-xl bg-slate-50 dark:bg-tg-inputDark text-xs flex items-center justify-between gap-2">
+                                <span><b class="text-tg-blue">${c.user}:</b> ${c.text}</span>
+                                ${canDelComment && c.id ? `<button onclick="window.deleteComment('${c.id}')" class="text-rose-500 font-bold cursor-pointer">✕</button>` : ''}
+                            </div>`;
+                        }).join('')}
+                        <form onsubmit="window.addComment(event, '${p.id}', ${idx})" class="flex gap-2">
+                            <input type="text" placeholder="أضف تعليقاً..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-tg-inputDark text-xs outline-none">
+                            <button class="px-3 py-1.5 rounded-xl bg-tg-blue text-white text-xs font-bold cursor-pointer">تعليق</button>
+                        </form>
+                    </div>`;
+                list.appendChild(el);
+            });
+        }
+        document.getElementById('newPostForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!hasSignedInAccount()) { showToast('يجب تسجيل الدخول لنشر منشور'); return; }
+            if (currentProfile.banned) { showToast('حسابك محظور من النشر'); return; }
+            if (platformSettings.postingLocked && !isCloudAdmin()) { showToast('النشر مغلق مؤقتاً من الإدارة'); return; }
+            const text = document.getElementById('postTextInput').value.trim();
+            if (!text) return;
+            const newP = {
+                author: currentProfile.name,
+                authorUid: currentAuthUser.uid,
+                badge: currentProfile.role === 'أدمن' ? 'أدمن' : currentProfile.track,
+                avatar: '😎',
+                tag: document.getElementById('postTagSelect').value,
+                time: getTimeNow(),
+                text,
+                image: document.getElementById('postImageInput').value.trim(),
+                likes: 0,
+                likedBy: [],
+                comments: [],
+                ts: Date.now()
+            };
+            if (isCloudReady) await addDoc(pubCol('posts'), newP);
+            else { posts.unshift({ id: 'p' + Date.now(), ...newP }); renderFeed(); }
+            document.getElementById('newPostForm').reset();
+            showToast('تم نشر منشورك!');
+        };
+        window.editPost = async (id, idx) => {
+            const p = posts[idx];
+            if (!p) return;
+            const actorUid = currentAuthUser ? currentAuthUser.uid : currentProfile.uid;
+            if (!isCloudAdmin() && p.authorUid !== actorUid) { showToast('يمكنك تعديل منشوراتك فقط'); return; }
+            const updatedText = prompt('عدّل نص المنشور:', p.text);
+            if (updatedText === null || !updatedText.trim()) return;
+            if (isCloudReady) await updateDoc(pubDoc('posts', id), { text: updatedText.trim(), editedAt: Date.now() });
+            else { posts[idx].text = updatedText.trim(); renderFeed(); }
+            showToast('تم تحديث المنشور');
+        };
+        window.likePost = async (id, idx) => {
+            const p = posts[idx];
+            if (!p) return;
+            if (!hasSignedInAccount()) { showToast('سجّل دخولك للتفاعل'); return; }
+            if (currentProfile.banned) { showToast('حسابك محظور'); return; }
+            const actorUid = currentAuthUser.uid;
+            const likedBy = [...(p.likedBy || [])];
+            const i = likedBy.indexOf(actorUid);
+            if (i >= 0) likedBy.splice(i, 1); else likedBy.push(actorUid);
+            if (isCloudReady) await updateDoc(pubDoc('posts', id), { likedBy, likes: likedBy.length });
+            else { p.likedBy = likedBy; p.likes = likedBy.length; renderFeed(); }
+        };
+        window.addComment = async (e, id, idx) => {
+            e.preventDefault();
+            if (!hasSignedInAccount()) { showToast('سجّل دخولك لإضافة تعليق'); return; }
+            if (currentProfile.banned) { showToast('حسابك محظور'); return; }
+            const inp = e.target.querySelector('input');
+            const text = inp.value.trim();
+            if (!text) return;
+            const commentDoc = { postId: id, user: currentProfile.name, authorUid: currentAuthUser.uid, text, ts: Date.now() };
+            if (isCloudReady) await addDoc(pubCol('comments'), commentDoc);
+            else {
+                posts[idx].comments = [...(posts[idx].comments || []), { id: 'c' + Date.now(), ...commentDoc }];
+                renderFeed();
+            }
+            inp.value = '';
+        };
+        window.deleteComment = async (commentId) => {
+            const c = comments.find(item => item.id === commentId);
+            const actorUid = currentAuthUser ? currentAuthUser.uid : currentProfile.uid;
+            if (!isCloudAdmin() && (!c || c.authorUid !== actorUid)) { showToast('لا تملك صلاحية حذف هذا التعليق'); return; }
+            if (isCloudReady) await deleteDoc(pubDoc('comments', commentId));
+            else { comments = comments.filter(item => item.id !== commentId); renderFeed(); }
+            showToast('تم حذف التعليق');
+        };
+        window.deletePost = async (id) => {
+            const p = posts.find(item => item.id === id);
+            const actorUid = currentAuthUser ? currentAuthUser.uid : currentProfile.uid;
+            if (!isCloudAdmin() && (!p || p.authorUid !== actorUid)) { showToast('لا تملك صلاحية حذف هذا المنشور'); return; }
+            if (isCloudReady) await deleteDoc(pubDoc('posts', id));
+            else { posts = posts.filter(item => item.id !== id); renderFeed(); }
+            showToast('تم حذف المنشور');
+        };
+
+        // ---- المحادثات (WhatsApp) ----
+        function renderConversations() {
+            const list = document.getElementById('conversationsList');
+            const q = document.getElementById('chatSearchInput').value.trim().toLowerCase();
+            list.innerHTML = '';
+            conversations.filter(c => (chatFilter === 'all' || c.type === chatFilter) && c.name.toLowerCase().includes(q)).forEach(c => {
+                const el = document.createElement('button');
+                el.className = `w-full text-right px-3.5 py-3 flex items-center gap-3 transition cursor-pointer ${c.id === activeChatId ? 'bg-tg-blue/10 dark:bg-tg-inputDark' : 'hover:bg-slate-50 dark:hover:bg-tg-hoverDark'}`;
+                el.innerHTML = `<div class="w-11 h-11 rounded-full bg-slate-100 dark:bg-tg-inputDark flex items-center justify-center text-2xl shrink-0">${c.icon || '💬'}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between"><span class="font-extrabold text-sm truncate">${c.name}</span><span class="text-[10px] text-slate-400">${c.lastTime || ''}</span></div>
+                        <div class="text-xs text-slate-500 truncate">${c.lastMsg || ''}</div>
+                    </div>`;
+                el.onclick = () => {
+                    activeChatId = c.id;
+                    document.getElementById('activeChatAvatar').textContent = c.icon || '💬';
+                    document.getElementById('activeChatName').textContent = c.name;
+                    if (window.innerWidth < 768) {
+                        document.getElementById('chatListPanel').classList.add('hidden');
+                        document.getElementById('chatWindowPanel').classList.remove('hidden');
+                        document.getElementById('chatWindowPanel').classList.add('flex');
+                    }
+                    renderConversations();
+                    renderMessages();
+                };
+                list.appendChild(el);
+            });
+        }
+        document.getElementById('mobileBackToChats').onclick = () => {
+            document.getElementById('chatWindowPanel').classList.add('hidden');
+            document.getElementById('chatListPanel').classList.remove('hidden');
+        };
+        function renderMessages() {
+            const box = document.getElementById('messagesContainer');
+            box.innerHTML = '';
+            const actorUid = currentAuthUser ? currentAuthUser.uid : currentProfile.uid;
+            allMessages.filter(m => m.chatId === activeChatId).forEach(m => {
+                const isMe = m.senderUid === actorUid;
+                const wrap = document.createElement('div');
+                wrap.className = `flex ${isMe ? 'justify-start' : 'justify-end'}`;
+                wrap.innerHTML = `<div class="max-w-[82%] sm:max-w-[68%] rounded-2xl px-3.5 py-2 shadow-sm ${isMe ? 'bg-wa-bubbleOutLight dark:bg-wa-bubbleOutDark rounded-tr-sm' : 'bg-white dark:bg-tg-panelDark rounded-tl-sm'}">
+                    ${!isMe ? `<div class="text-[11px] font-extrabold text-tg-blue mb-0.5">${m.sender}</div>` : ''}
+                    ${m.reply ? `<div class="mb-1 px-2 py-0.5 rounded bg-black/5 dark:bg-white/10 border-r-4 border-wa-green text-[10px]"><b>${m.reply.sender}:</b> ${m.reply.text}</div>` : ''}
+                    <div class="text-sm">${m.text}</div>
+                    <div class="flex items-center justify-end gap-1.5 mt-0.5 text-[10px] text-slate-400"><span>${m.time || ''}</span>${isMe ? '<span class="text-sky-500 font-black">✓✓</span>' : ''}</div>
+                </div>`;
+                box.appendChild(wrap);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+        document.getElementById('chatMessageForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!hasSignedInAccount()) { showToast('سجّل دخولك لإرسال رسالة'); return; }
+            if (currentProfile.banned) { showToast('حسابك محظور'); return; }
+            const inp = document.getElementById('chatMessageInput');
+            const text = inp.value.trim();
+            if (!text) return;
+            const msg = { chatId: activeChatId, sender: currentProfile.name, senderUid: currentAuthUser.uid, text, time: getTimeNow(), reply: replyTarget, ts: Date.now() };
+            inp.value = '';
+            replyTarget = null;
+            document.getElementById('replyBar').classList.add('hidden');
+            if (isCloudReady) await addDoc(pubCol('messages'), msg);
+            else { allMessages.push({ id: 'm' + Date.now(), ...msg }); renderMessages(); }
+        };
+        document.getElementById('toggleEmojiBtn').onclick = () => document.getElementById('emojiBar').classList.toggle('hidden');
+        document.querySelectorAll('.emoji-pick').forEach(b => b.onclick = () => document.getElementById('chatMessageInput').value += b.textContent);
+        document.getElementById('chatSearchInput').oninput = renderConversations;
+        document.querySelectorAll('.cfilter-btn').forEach(btn => btn.onclick = () => {
+            chatFilter = btn.dataset.cfilter;
+            document.querySelectorAll('.cfilter-btn').forEach(b => b.className = 'cfilter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-tg-inputDark text-slate-600 dark:text-slate-300 cursor-pointer');
+            btn.className = 'cfilter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-tg-blue text-white cursor-pointer';
+            renderConversations();
+        });
+        document.getElementById('openNewGroupBtn').onclick = () => { document.getElementById('newGroupModal').classList.remove('hidden'); document.getElementById('newGroupModal').classList.add('flex'); };
+        document.getElementById('closeNewGroup').onclick = () => document.getElementById('newGroupModal').classList.add('hidden');
+        document.getElementById('newGroupForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!hasSignedInAccount() || currentProfile.banned) { showToast('لا يمكنك إنشاء مجموعة حالياً'); return; }
+            const conv = { type: 'group', name: document.getElementById('newGroupName').value.trim(), icon: document.getElementById('newGroupIcon').value, ownerUid: currentAuthUser.uid, lastMsg: 'مجموعة جديدة', lastTime: getTimeNow() };
+            if (isCloudReady) await addDoc(pubCol('conversations'), conv);
+            else { conversations.unshift({ id: 'g' + Date.now(), ...conv }); renderConversations(); }
+            document.getElementById('newGroupModal').classList.add('hidden');
+            showToast('تم إنشاء المجموعة!');
+        };
+        document.getElementById('openAddFriendBtn').onclick = () => { document.getElementById('addFriendModal').classList.remove('hidden'); document.getElementById('addFriendModal').classList.add('flex'); };
+        document.getElementById('closeAddFriend').onclick = () => document.getElementById('addFriendModal').classList.add('hidden');
+        document.getElementById('addFriendForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!hasSignedInAccount() || currentProfile.banned) { showToast('لا يمكنك إضافة محادثة حالياً'); return; }
+            const conv = { type: 'direct', name: document.getElementById('newFriendName').value.trim(), icon: '🧑‍🎓', ownerUid: currentAuthUser.uid, lastMsg: 'ابدأ المحادثة', lastTime: getTimeNow() };
+            if (isCloudReady) await addDoc(pubCol('conversations'), conv);
+            else { conversations.unshift({ id: 'd' + Date.now(), ...conv }); renderConversations(); }
+            document.getElementById('addFriendModal').classList.add('hidden');
+            showToast('تمت إضافة المحادثة!');
+        };
+
+        // ---- الريلزات ----
+        function renderReels() {
+            const box = document.getElementById('reelsContainer');
+            box.innerHTML = '';
+            reels.forEach((r, idx) => {
+                const slide = document.createElement('div');
+                slide.className = `reel-item h-full w-full relative flex items-center justify-center bg-gradient-to-br ${r.bg || 'from-slate-900 to-tg-darkBlue'} text-white px-6`;
+                slide.innerHTML = `
+                    <div class="max-w-md w-full text-center space-y-5 z-10 pb-16">
+                        <div class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-xs font-extrabold">🎬 ريلز تعليمي</div>
+                        <h3 class="text-2xl sm:text-3xl font-black leading-snug">${r.title}</h3>
+                        <p class="text-base sm:text-lg text-white/90 leading-relaxed font-semibold">${r.body}</p>
+                        <div class="text-xs font-bold text-sky-300">${r.tags || ''}</div>
+                    </div>
+                    <div class="absolute left-4 bottom-24 z-20 flex flex-col items-center gap-4">
+                        <button onclick="window.likeReel('${r.id}', ${idx})" class="flex flex-col items-center gap-1 cursor-pointer">
+                            <div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-2xl">❤️</div>
+                            <span class="text-xs font-bold">${r.likes || 0}</span>
+                        </button>
+                        <div class="w-10 h-10 rounded-full bg-black/60 border-2 border-white/40 flex items-center justify-center animate-disc">🎵</div>
+                    </div>
+                    <div class="absolute right-4 bottom-20 md:bottom-8 z-20 flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-xl">${r.avatar || '👨‍💻'}</div>
+                        <div class="text-right"><div class="font-extrabold text-sm">${r.author}</div><div class="text-[10px] opacity-80">إعداد المهندس إبراهيم محمد</div></div>
+                    </div>`;
+                box.appendChild(slide);
+            });
+        }
+        window.likeReel = async (id, idx) => {
+            if (!hasSignedInAccount() || currentProfile.banned) { showToast('سجّل دخولك للتفاعل'); return; }
+            const likes = (reels[idx].likes || 0) + 1;
+            if (isCloudReady) await updateDoc(pubDoc('reels', id), { likes });
+            else { reels[idx].likes = likes; renderReels(); }
+        };
+        document.getElementById('openAddReelBtn').onclick = () => { document.getElementById('addReelModal').classList.remove('hidden'); document.getElementById('addReelModal').classList.add('flex'); };
+        document.getElementById('closeAddReel').onclick = () => document.getElementById('addReelModal').classList.add('hidden');
+        document.getElementById('addReelForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!hasSignedInAccount() || currentProfile.banned) { showToast('سجّل دخولك لنشر ريلز'); return; }
+            if (platformSettings.postingLocked && !isCloudAdmin()) { showToast('النشر مغلق مؤقتاً من الإدارة'); return; }
+            const r = { author: currentProfile.name, authorUid: currentAuthUser.uid, avatar: '😎', title: document.getElementById('reelTitleInput').value.trim(), body: document.getElementById('reelBodyInput').value.trim(), tags: document.getElementById('reelTagsInput').value.trim() || '#بكالوريا', likes: 1, bg: 'from-indigo-950 via-sky-900 to-emerald-900', ts: Date.now() };
+            if (isCloudReady) await addDoc(pubCol('reels'), r);
+            else { reels.unshift({ id: 'r' + Date.now(), ...r }); renderReels(); }
+            document.getElementById('addReelForm').reset();
+            document.getElementById('addReelModal').classList.add('hidden');
+            showToast('تم نشر الريلز!');
+        };
+
+        // ---- مركز المذاكرة ----
+        document.querySelectorAll('.study-subtab-btn').forEach(btn => btn.onclick = () => {
+            document.querySelectorAll('.study-subpanel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`subtab-${btn.dataset.subtab}`).classList.remove('hidden');
+            document.querySelectorAll('.study-subtab-btn').forEach(b => b.className = 'study-subtab-btn px-4 py-2 rounded-xl bg-white dark:bg-tg-panelDark font-bold text-xs cursor-pointer');
+            btn.className = 'study-subtab-btn px-4 py-2 rounded-xl bg-tg-blue text-white font-bold text-xs cursor-pointer';
+        });
+        document.getElementById('subtab-subjects').innerHTML = subjects.map(s => `<div class="bg-white dark:bg-tg-panelDark rounded-3xl p-5 border border-slate-200 dark:border-tg-borderDark"><div class="text-3xl mb-2">${s.icon}</div><h3 class="font-black text-lg">${s.name}</h3><p class="text-xs text-slate-500 mt-1">${s.desc}</p></div>`).join('');
+
+        let qList = [], qIdx = 0, qScore = 0;
+        const startQuiz = () => {
+            const sub = document.getElementById('quizSubjectSelect').value;
+            qList = sub === 'all' ? [...quizData] : quizData.filter(x => x.sub === sub);
+            qIdx = 0; qScore = 0;
+            document.getElementById('quizSetupArea').classList.add('hidden');
+            document.getElementById('quizResultArea').classList.add('hidden');
+            document.getElementById('quizActiveArea').classList.remove('hidden');
+            showQ();
+        };
+        const showQ = () => {
+            const it = qList[qIdx];
+            document.getElementById('quizBadge').textContent = it.name;
+            document.getElementById('quizCounter').textContent = `${qIdx + 1}/${qList.length}`;
+            document.getElementById('quizQuestion').textContent = it.q;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('nextQBtn').classList.add('hidden');
+            const box = document.getElementById('quizOptions');
+            box.innerHTML = '';
+            it.opts.forEach((o, i) => {
+                const b = document.createElement('button');
+                b.className = 'w-full text-right p-3 rounded-xl border border-slate-200 dark:border-tg-borderDark font-bold text-sm hover:border-tg-blue cursor-pointer';
+                b.textContent = o;
+                b.onclick = () => {
+                    const ok = i === it.ans;
+                    if (ok) qScore++;
+                    const fb = document.getElementById('quizFeedback');
+                    fb.textContent = (ok ? 'صحيح! ' : `الإجابة: ${it.opts[it.ans]} — `) + it.exp;
+                    fb.className = `p-3 rounded-xl text-xs font-bold ${ok ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-500'}`;
+                    fb.classList.remove('hidden');
+                    document.getElementById('nextQBtn').classList.remove('hidden');
+                };
+                box.appendChild(b);
+            });
+        };
+        document.getElementById('startQuizBtn').onclick = startQuiz;
+        document.getElementById('nextQBtn').onclick = () => { qIdx++; if (qIdx < qList.length) showQ(); else { document.getElementById('quizActiveArea').classList.add('hidden'); document.getElementById('quizResultArea').classList.remove('hidden'); document.getElementById('resScore').textContent = `${qScore}/${qList.length}`; document.getElementById('resMsg').textContent = qScore === qList.length ? 'ممتاز يا بطل!' : 'أداء رائع!'; } };
+        document.getElementById('restartQuizBtn').onclick = startQuiz;
+
+        const renderNotes = () => {
+            const q = document.getElementById('notesSearch').value.trim().toLowerCase();
+            document.getElementById('notesList').innerHTML = notesData.filter(n => n.title.toLowerCase().includes(q)).map(n => `<div class="bg-white dark:bg-tg-panelDark rounded-2xl p-4 border border-slate-200 dark:border-tg-borderDark space-y-2"><div class="font-bold text-sm">📄 ${n.title}</div><div class="text-xs text-slate-400">${n.pages}</div><button onclick="window.showToast('جاري تحميل ${n.title}')" class="w-full py-2 rounded-xl bg-tg-blue/15 text-tg-blue text-xs font-bold cursor-pointer">تحميل</button></div>`).join('');
+        };
+        document.getElementById('notesSearch').oninput = renderNotes;
+
+        const renderTasks = () => {
+            const ul = document.getElementById('taskList');
+            ul.innerHTML = '';
+            tasks.forEach((t, i) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-tg-inputDark text-sm font-bold';
+                li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${t.done ? 'checked' : ''} class="accent-wa-green"><span class="${t.done ? 'line-through text-slate-400' : ''}">${t.text}</span></label><button class="text-rose-500 cursor-pointer">✕</button>`;
+                li.querySelector('input').onchange = () => { tasks[i].done = !tasks[i].done; renderTasks(); };
+                li.querySelector('button').onclick = () => { tasks.splice(i, 1); renderTasks(); };
+                ul.appendChild(li);
+            });
+        };
+        document.getElementById('taskForm').onsubmit = (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('taskInput');
+            if (!inp.value.trim()) return;
+            tasks.unshift({ text: inp.value.trim(), done: false });
+            inp.value = '';
+            renderTasks();
+        };
+
+        // ---- لوحة تحكم الأدمن ----
+        document.getElementById('maintenanceAdminUnlockBtn').onclick = () => { switchTab('admin'); document.getElementById('maintenanceScreen').classList.add('hidden'); };
+        document.getElementById('adminPinForm').onsubmit = async (e) => {
+            e.preventDefault();
+            document.getElementById('adminPinInput').value = '';
+            if (!isCloudAdmin()) {
+                showToast('الوصول مرفوض: يلزم أن يحمل حسابك رتبة "أدمن" في Firestore');
+                updateAdminGateUI();
+                return;
+            }
+            isAdminUnlocked = true;
+            updateAdminGateUI();
+            renderAdmin();
+            showToast('تم فتح لوحة تحكم الأدمن بعد التحقق من الصلاحية');
+        };
+        document.getElementById('lockAdminBtn').onclick = () => {
+            isAdminUnlocked = false;
+            updateAdminGateUI();
+        };
+
+        document.getElementById('dismissBroadcastBtn').onclick = () => document.getElementById('broadcastBanner').classList.add('hidden');
+        document.getElementById('broadcastForm').onsubmit = async (e) => {
+            e.preventDefault();
+            if (!isCloudAdmin()) { showToast('غير مسموح إلا للأدمن'); return; }
+            const text = document.getElementById('broadcastInput').value.trim();
+            if (!text) return;
+            platformSettings.broadcast = text;
+            if (isCloudReady) await setDoc(pubDoc('settings', 'global'), platformSettings, { merge: true });
+            applyPlatformSettings();
+            document.getElementById('broadcastInput').value = '';
+            showToast('تم إرسال الإشعار العام للجميع!');
+        };
+        document.getElementById('clearBroadcastBtn').onclick = async () => {
+            if (!isCloudAdmin()) { showToast('غير مسموح إلا للأدمن'); return; }
+            platformSettings.broadcast = '';
+            if (isCloudReady) await setDoc(pubDoc('settings', 'global'), platformSettings, { merge: true });
+            applyPlatformSettings();
+        };
+        document.getElementById('toggleMaintenance').onchange = async (e) => {
+            if (!isCloudAdmin()) {
+                e.target.checked = !!platformSettings.maintenance;
+                showToast('غير مسموح إلا للأدمن');
+                return;
+            }
+            platformSettings.maintenance = e.target.checked;
+            if (isCloudReady) await setDoc(pubDoc('settings', 'global'), platformSettings, { merge: true });
+            applyPlatformSettings();
+            showToast(e.target.checked ? 'تم تفعيل وضع الصيانة' : 'تم إيقاف وضع الصيانة');
+        };
+        document.getElementById('togglePostingLock').onchange = async (e) => {
+            if (!isCloudAdmin()) {
+                e.target.checked = !!platformSettings.postingLocked;
+                showToast('غير مسموح إلا للأدمن');
+                return;
+            }
+            platformSettings.postingLocked = e.target.checked;
+            if (isCloudReady) await setDoc(pubDoc('settings', 'global'), platformSettings, { merge: true });
+            showToast(e.target.checked ? 'تم إغلاق النشر للطلاب' : 'تم فتح النشر للطلاب');
+        };
+
+        function renderAdmin() {
+            if (!canOpenAdminDashboard() || !isAdminUnlocked) return;
+            document.getElementById('statUsers').textContent = allUsers.length || 1;
+            document.getElementById('statPosts').textContent = posts.length;
+            document.getElementById('statReels').textContent = reels.length;
+            document.getElementById('statStories').textContent = stories.length;
+            document.getElementById('statMessages').textContent = allMessages.length;
+
+            const q = document.getElementById('adminUserSearch').value.trim().toLowerCase();
+            const tbody = document.getElementById('adminUsersTable');
+            tbody.innerHTML = '';
+            allUsers.filter(u => (u.name || '').toLowerCase().includes(q)).forEach(u => {
+                tbody.innerHTML += `<tr>
+                    <td class="py-2.5 px-2 font-bold">${u.name || 'مستخدم'}</td>
+                    <td class="py-2.5 px-2">${u.track || '-'}</td>
+                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded bg-tg-blue/15 text-tg-blue font-bold">${u.role || 'طالب'}</span></td>
+                    <td class="py-2.5 px-2">${u.banned ? '<span class="text-rose-500 font-bold">محظور</span>' : '<span class="text-wa-green font-bold">نشط</span>'}</td>
+                    <td class="py-2.5 px-2 flex gap-1.5">
+                        <button onclick="window.toggleUserRole('${u.uid}', '${u.role || 'طالب'}')" class="px-2 py-1 rounded bg-tg-blue/15 text-tg-blue font-bold cursor-pointer">ترقية</button>
+                        <button onclick="window.toggleBanUser('${u.uid}', ${!!u.banned})" class="px-2 py-1 rounded bg-amber-500/15 text-amber-600 font-bold cursor-pointer">${u.banned ? 'فك الحظر' : 'حظر'}</button>
+                        <button onclick="window.deleteUserDoc('${u.uid}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-500 font-bold cursor-pointer">حذف</button>
+                    </td>
+                </tr>`;
+            });
+
+            const cList = document.getElementById('adminContentList');
+            cList.innerHTML = posts.map(p => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-tg-inputDark text-xs">
+                <span class="truncate max-w-[75%]"><b>منشور (${p.author}):</b> ${p.text}</span>
+                <button onclick="window.deletePost('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-bold cursor-pointer">حذف</button>
+            </div>`).join('');
+        }
+        document.getElementById('adminUserSearch').oninput = renderAdmin;
+        window.toggleUserRole = async (uid, role) => {
+            if (!isCloudAdmin()) { showToast('غير مسموح إلا للأدمن'); return; }
+            const next = role === 'طالب' ? 'مشرف' : role === 'مشرف' ? 'أدمن' : 'طالب';
+            if (isCloudReady) await updateDoc(pubDoc('users', uid), { role: next });
+            showToast(`تم تغيير الصلاحية إلى: ${next}`);
+        };
+        window.toggleBanUser = async (uid, banned) => {
+            if (!isCloudAdmin()) { showToast('غير مسموح إلا للأدمن'); return; }
+            if (isCloudReady) await updateDoc(pubDoc('users', uid), { banned: !banned });
+            showToast(!banned ? 'تم حظر المستخدم' : 'تم فك الحظر');
+        };
+        window.deleteUserDoc = async (uid) => {
+            if (!isCloudAdmin()) { showToast('غير مسموح إلا للأدمن'); return; }
+            if (isCloudReady) await deleteDoc(pubDoc('users', uid));
+            showToast('تم حذف حساب المستخدم');
+        };
+
+        // ---- التشغيل الأولي ----
+        switchTab('feed');
+        renderStories();
+        renderFeed();
+        renderConversations();
+        renderMessages();
+        renderReels();
+        renderNotes();
+        renderTasks();
+        updateAdminGateUI();
+        initFirebase();
+    </script>
+</body>
+</html>
